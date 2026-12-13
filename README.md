@@ -30,6 +30,10 @@ byte[] compressed = Snappy.compress(data);
 byte[] decompressed = Snappy.uncompress(compressed);
 ```
 
+## When do you need it?
+
+In JVM mode you do not: `snappy-java` loads its own native library. In a native executable Quarkus only wires it up for the Kafka client, behind `quarkus.kafka.snappy.enabled=true`. Use this extension when you call `Snappy` directly (or through another library) in a native executable, build native images in containers from a host with a different OS or libc, or need to extract the library outside a `noexec` temporary directory. If you only use Snappy through the Kafka client, the Kafka setting is enough. See the [documentation](https://docs.quarkiverse.io/quarkus-snappy/dev/) for details.
+
 ## Configuration
 
 Snappy's own knobs are exposed as Quarkus configuration properties, honored in native executables as well:
