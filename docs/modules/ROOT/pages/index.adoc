@@ -38,6 +38,26 @@ byte[] decompressed = Snappy.uncompress(compressed);
 
 The extension bundles native libraries for Linux, macOS, and Windows, enabling Snappy to work in native images without additional configuration.
 
+== When do you need this extension?
+
+In JVM mode you do not: `snappy-java` extracts and loads its own native library, so adding the dependency is enough.
+
+In a native executable, the library has to be bundled into the image and loaded at runtime. Quarkus does this only for the Kafka client, and only when `quarkus.kafka.snappy.enabled=true` is set. Anything else that uses `snappy-java` gets no such support from Quarkus itself.
+
+Use this extension when:
+
+* Your application calls `org.xerial.snappy.Snappy` directly, or depends on a library that does, and you run it as a native executable. This is the main use case, and it works without Kafka on the classpath.
+* You build native executables in a container, possibly from a host with a different OS or libc than the builder image. The extension bundles both the glibc and musl variants on x86_64 and selects the one matching the executable's libc at runtime. The Kafka integration bundles only the variant for the build host.
+* The default temporary directory is mounted `noexec`. Set `quarkus.snappy.temp-dir` to extract the library somewhere executable. The Kafka integration always uses `java.io.tmpdir`.
+* You need to load a system-installed library or tune Snappy's buffer pool. See <<_configuration,Configuration>>.
+
+You do not need it when:
+
+* You only use Snappy through the Kafka client and its defaults suit you. Set `quarkus.kafka.snappy.enabled=true` and Quarkus handles the rest.
+* You run on the JVM.
+
+NOTE: MongoDB wire compression with `snappy` is not supported by Quarkus in native executables, and this extension does not change that.
+
 == Configuration
 
 Snappy's own knobs are exposed as Quarkus configuration properties. A property left unset keeps Snappy's own default, so a bare application needs none of them. Unlike setting the underlying `org.xerial.snappy.*` system properties directly, these are honored in native executables.
