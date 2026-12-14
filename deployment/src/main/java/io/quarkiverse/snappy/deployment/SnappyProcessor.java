@@ -10,6 +10,7 @@ import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import io.quarkus.deployment.builditem.ModuleEnableNativeAccessBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedPackageBuildItem;
@@ -45,6 +46,18 @@ class SnappyProcessor {
     @BuildStep
     FeatureBuildItem feature() {
         return new FeatureBuildItem(FEATURE);
+    }
+
+    /**
+     * Loading the bundled library calls {@code System.load()}, a restricted method on recent JDKs
+     * that warns unless native access is enabled for the calling module. Core only emits the
+     * {@code Enable-Native-Access} manifest entry when some extension asks for it, and most
+     * applications get it from Netty. Declaring it here keeps applications without Netty from
+     * depending on that.
+     */
+    @BuildStep
+    ModuleEnableNativeAccessBuildItem enableNativeAccess() {
+        return new ModuleEnableNativeAccessBuildItem("org.xerial.snappy");
     }
 
     /**

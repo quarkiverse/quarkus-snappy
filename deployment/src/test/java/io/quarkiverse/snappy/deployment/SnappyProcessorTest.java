@@ -8,6 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import io.quarkus.deployment.builditem.ModuleEnableNativeAccessBuildItem;
 
 public class SnappyProcessorTest {
 
@@ -18,6 +19,13 @@ public class SnappyProcessorTest {
         FeatureBuildItem feature = processor.feature();
 
         assertEquals("snappy", feature.getName());
+    }
+
+    @Test
+    public void nativeAccessIsEnabledForTheSnappyModule() {
+        ModuleEnableNativeAccessBuildItem item = processor.enableNativeAccess();
+
+        assertEquals("org.xerial.snappy", item.moduleName());
     }
 
     @Test
