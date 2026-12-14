@@ -69,6 +69,7 @@
       </activation>
       <modules>
         <module>integration-tests</module>
+        <module>integration-tests-kafka</module>
       </modules>
     </profile>
   </profiles>
