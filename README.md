@@ -16,6 +16,13 @@ Add the extension to your project:
 </dependency>
 ```
 
+## Compatibility
+
+| Extension | Quarkus | Java | Branch |
+|-----------|---------|------|--------|
+| 0.3.x and later | 4.x | 21 | `main` |
+| 0.2.x | 3.x (built against 3.40 LTS) | 17 | `3.x` |
+
 ## Usage
 
 Once the extension is added, Snappy is automatically available in your application:
